@@ -699,8 +699,118 @@ body {
 
 @media (max-width: 640px) {
   .hid-floating-bar {
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 14px;
     gap: 8px;
-    text-align: center;
   }
+  .hid-floating-bar-sub {
+    display: none;
+  }
+  .hid-floating-whatsapp {
+    bottom: 76px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (min-width: 641px) {
+  .hid-floating-whatsapp {
+    bottom: 84px;
+  }
+}
+
+/* Scannable Symptom Checklist Box */
+.hid-symptom-box {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-left: 6px solid #1e3a8a;
+  border-radius: 14px;
+  padding: 24px;
+  margin: 28px 0;
+}
+
+.hid-symptom-box h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.hid-symptom-intro {
+  font-size: 0.96rem;
+  color: #475569;
+  margin-bottom: 16px !important;
+}
+
+.hid-symptom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .hid-symptom-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hid-symptom-item {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+/* COD Pre-Qualification Notice & Stock Status */
+.hid-cod-notice {
+  background: #fffbeb;
+  border: 2px solid #fcd34d;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+
+.hid-cod-notice-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #92400e;
+  margin-bottom: 10px;
+}
+
+.hid-cod-notice ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: #78350f;
+  line-height: 1.45;
+}
+
+.hid-stock-pill {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.84rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.hid-bonus-tag {
+  display: inline-block;
+  margin-top: 4px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
 }

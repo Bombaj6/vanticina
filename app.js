@@ -60,6 +60,8 @@ async function handleDirectOrderSubmit(e) {
   const address = document.getElementById('order-address').value.trim();
   const city = document.getElementById('order-city').value.trim();
   const state = document.getElementById('order-state').value;
+  const availabilityEl = document.getElementById('order-availability');
+  const availability = availabilityEl ? availabilityEl.value : 'Available within 24-72 hours';
   
   const selectedRadio = document.querySelector('input[name="order_package"]:checked');
   const plan = selectedRadio ? selectedRadio.value : '2bottles';
@@ -79,6 +81,7 @@ async function handleDirectOrderSubmit(e) {
     address: address,
     city: city,
     state: state,
+    availability: availability,
     plan: plan,
     amount: amount
   };
@@ -167,8 +170,79 @@ window.addEventListener('scroll', () => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeLightbox();
+    closeLegalModal();
   }
 });
+
+// 5b. Smart Nigerian City/LGA Suggestions by State
+const NIGERIA_CITY_SUGGESTIONS = {
+  'Lagos': ['Ikeja', 'Lekki', 'Victoria Island', 'Ikoyi', 'Surulere', 'Yaba', 'Ajah', 'Festac', 'Apapa', 'Ikorodu', 'Agege', 'Alimosho', 'Abule Egba', 'Oshodi', 'Isolo', 'Ogba', 'Maryland', 'Gbagada', 'Badagry', 'Epe'],
+  'FCT Abuja': ['Garki', 'Wuse', 'Wuse II', 'Maitama', 'Asokoro', 'Gwarinpa', 'Kubwa', 'Lugbe', 'Utako', 'Jabi', 'Karu', 'Nyanya', 'Bwari', 'Gwagwalada', 'Kuje'],
+  'Rivers': ['Port Harcourt', 'Obio-Akpor', 'GRA', 'Rumuokoro', 'Eleme', 'Bonny', 'Oyigbo', 'Choba'],
+  'Oyo': ['Ibadan', 'Bodija', 'Ring Road', 'Akobo', 'Dugbe', 'Challenge', 'Ogbomosho', 'Oyo Town'],
+  'Ogun': ['Abeokuta', 'Sango Ota', 'Mowe', 'Ibafo', 'Sagamu', 'Ijebu Ode', 'Magboro'],
+  'Kwara': ['Ilorin', 'G.R.A. Ilorin', 'Tanke', 'Adewole', 'Offa', 'Omu-Aran'],
+  'Kano': ['Kano Municipal', 'Nassarawa', 'Tarauni', 'Fagge', 'Sabon Gari', 'Kumbotso'],
+  'Kaduna': ['Kaduna North', 'Kaduna South', 'Barnawa', 'Sabon Tasha', 'Zaria', 'Kafanchan'],
+  'Enugu': ['Enugu North', 'Enugu South', 'Independence Layout', 'New Haven', 'Nsukka', 'Abakpa'],
+  'Anambra': ['Awka', 'Onitsha', 'Nnewi', 'Ekwulobia'],
+  'Delta': ['Warri', 'Asaba', 'Effurun', 'Ughelli', 'Sapele'],
+  'Edo': ['Benin City', 'GRA Benin', 'Ugbowo', 'Ekpoma', 'Auchi'],
+  'Akwa Ibom': ['Uyo', 'Eket', 'Ikot Ekpene'],
+  'Imo': ['Owerri', 'Orlu', 'Okigwe'],
+  'Abia': ['Umuahia', 'Aba'],
+  'Ondo': ['Akure', 'Ondo Town', 'Owo'],
+  'Osun': ['Osogbo', 'Ile-Ife', 'Ilesa', 'Ede'],
+  'Ekiti': ['Ado-Ekiti', 'Ikere-Ekiti'],
+  'Cross River': ['Calabar', 'Ikom', 'Ogoja'],
+  'Plateau': ['Jos', 'Bukuru'],
+  'Benue': ['Makurdi', 'Gboko', 'Otukpo'],
+  'Niger': ['Minna', 'Suleja', 'Bida'],
+  'Kogi': ['Lokoja', 'Okene', 'Kabba']
+};
+
+function updateCitySuggestions(state) {
+  const datalist = document.getElementById('city-suggestions');
+  if (!datalist) return;
+  datalist.innerHTML = '';
+  const cities = NIGERIA_CITY_SUGGESTIONS[state] || [];
+  cities.forEach((city) => {
+    const opt = document.createElement('option');
+    opt.value = city;
+    datalist.appendChild(opt);
+  });
+}
+
+// 5c. Legal Modals (Privacy Policy & Terms)
+function openLegalModal(type) {
+  const modal = document.getElementById('legal-modal');
+  const title = document.getElementById('legal-modal-title');
+  const body = document.getElementById('legal-modal-body');
+  if (!modal || !title || !body) return;
+
+  if (type === 'privacy') {
+    title.textContent = 'Privacy Policy — VANTACIN+™';
+    body.innerHTML = `
+      <p><strong>1. Information We Collect:</strong> When you submit an order on vanticina.store, we collect your name, phone/WhatsApp number, and delivery address solely to process and deliver your Cash-on-Delivery or online order.</p>
+      <p><strong>2. 100% Discreet Confidentiality:</strong> All customer order details are kept strictly confidential. Parcels are shipped in plain, unmarked packaging with no mention of product contents or health conditions.</p>
+      <p><strong>3. Data Protection &amp; Contact:</strong> We never sell or rent your personal information to third parties. For data inquiries or order updates, contact Varna Services Ltd. via WhatsApp at <strong>+2348129354135</strong>.</p>
+    `;
+  } else {
+    title.textContent = 'Terms & Conditions — VANTACIN+™';
+    body.innerHTML = `
+      <p><strong>1. Cash on Delivery (COD) Orders:</strong> By submitting an order, you confirm that you are available to receive delivery within 24–72 hours and will answer our dispatch confirmation call.</p>
+      <p><strong>2. 60-Day Money-Back Guarantee:</strong> VANTACIN+™ is backed by a 60-day satisfaction guarantee. Contact our support desk on WhatsApp (+2348129354135) with your order reference for assistance.</p>
+      <p><strong>3. Product Disclaimer:</strong> VANTACIN+ is a NAFDAC-registered herbal dietary supplement (Reg. NO: A7-9975L) distributed by Varna Services Ltd., Ilorin, Kwara State. Individual results may vary.</p>
+    `;
+  }
+
+  modal.classList.add('active');
+}
+
+function closeLegalModal() {
+  const modal = document.getElementById('legal-modal');
+  if (modal) modal.classList.remove('active');
+}
 
 // 6. Meta Pixel Tracking Logic
 function setupMetaPixelTracking() {

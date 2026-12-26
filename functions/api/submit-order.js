@@ -22,7 +22,7 @@ export async function onRequestPost(context) {
 
   try {
     const data = await context.request.json();
-    const { name, phone, alt_phone, address, city, state, plan, amount } = data;
+    const { name, phone, alt_phone, address, city, state, availability, plan, amount } = data;
 
     if (!name || !phone || !address || !state) {
       return new Response(
@@ -39,13 +39,14 @@ export async function onRequestPost(context) {
     };
     const packageLabel = planLabels[plan] || `${plan} (₦${Number(amount || 0).toLocaleString()})`;
     const orderAmount = Number(amount) || (plan === '1bottle' ? 20000 : plan === '3bottles' ? 40000 : 34000);
+    const orderNotes = availability ? `Delivery Availability: ${availability}` : '';
 
     // 1. Save directly into Cloudflare D1 Database
     if (context.env && context.env.DB) {
       try {
         await context.env.DB.prepare(
-          `INSERT INTO orders (order_ref, name, phone, alt_phone, address, city, state, package, amount, payment_method, payment_status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'COD', 'pending')`
+          `INSERT INTO orders (order_ref, name, phone, alt_phone, address, city, state, package, amount, payment_method, payment_status, notes)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'COD', 'pending', ?)`
         ).bind(
           orderRef,
           name,
@@ -55,7 +56,8 @@ export async function onRequestPost(context) {
           city || '',
           state,
           packageLabel,
-          orderAmount
+          orderAmount,
+          orderNotes
         ).run();
       } catch (dbErr) {
         console.error('D1 Database insertion error:', dbErr);
@@ -72,6 +74,7 @@ export async function onRequestPost(context) {
       address,
       city: city || 'N/A',
       state,
+      availability: availability || 'Available within 24-72 hours',
       plan,
       packageLabel,
       amount: orderAmount,
